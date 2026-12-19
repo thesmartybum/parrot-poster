@@ -1,0 +1,20 @@
+import os, json, time, requests
+IG_ID = os.environ["IG_USER_ID"]; TOK = os.environ["IG_TOKEN"]
+REPO = os.environ.get("GITHUB_REPOSITORY", "thesmartybum/parrot-poster")
+caps = json.load(open("captions.json")); posted = json.load(open("posted.json"))
+n = len(posted)
+if n >= len(caps): raise SystemExit("all videos posted")
+url = f"https://raw.githubusercontent.com/{REPO}/main/videos/{n+1:02d}.mp4"
+for host in ("https://graph.instagram.com/v21.0", "https://graph.facebook.com/v21.0"):
+    c = requests.post(f"{host}/{IG_ID}/media", data={"media_type": "REELS", "video_url": url, "caption": caps[n], "access_token": TOK}, timeout=60)
+    if c.ok: break
+    print(host, c.status_code, c.text)
+c.raise_for_status(); cid = c.json()["id"]
+for _ in range(40):
+    s = requests.get(f"{host}/{cid}", params={"fields": "status_code", "access_token": TOK}, timeout=60).json()
+    if s.get("status_code") == "FINISHED": break
+    if s.get("status_code") == "ERROR": raise SystemExit(f"processing error: {s}")
+    time.sleep(10)
+p = requests.post(f"{host}/{IG_ID}/media_publish", data={"creation_id": cid, "access_token": TOK}, timeout=60)
+p.raise_for_status(); print("published", n+1, p.json())
+posted.append(n+1); json.dump(posted, open("posted.json", "w"))
