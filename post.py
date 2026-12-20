@@ -18,3 +18,15 @@ for _ in range(40):
 p = requests.post(f"{host}/{IG_ID}/media_publish", data={"creation_id": cid, "access_token": TOK}, timeout=60)
 p.raise_for_status(); print("published", n+1, p.json())
 posted.append(n+1); json.dump(posted, open("posted.json", "w"))
+try:
+    t = requests.post(f"{host}/{IG_ID}/media", data={"media_type": "REELS", "video_url": url.replace(f"{n+1:02d}.mp4", f"t{n+1:02d}.mp4"), "caption": caps[n], "trial_params": json.dumps({"graduation_strategy": "SS_PERFORMANCE"}), "access_token": TOK}, timeout=60)
+    t.raise_for_status(); tid = t.json()["id"]
+    for _ in range(40):
+        s2 = requests.get(f"{host}/{tid}", params={"fields": "status_code", "access_token": TOK}, timeout=60).json()
+        if s2.get("status_code") == "FINISHED": break
+        if s2.get("status_code") == "ERROR": raise RuntimeError(s2)
+        time.sleep(10)
+    tp = requests.post(f"{host}/{IG_ID}/media_publish", data={"creation_id": tid, "access_token": TOK}, timeout=60)
+    print("trial", tp.status_code, tp.text)
+except Exception as e:
+    print("trial failed", e)
