@@ -20,6 +20,7 @@ p.raise_for_status(); print("published", n+1, p.json())
 posted.append(n+1); json.dump(posted, open("posted.json", "w"))
 try:
     t = requests.post(f"{host}/{IG_ID}/media", data={"media_type": "REELS", "video_url": url.replace(f"{n+1:02d}.mp4", f"t{n+1:02d}.mp4"), "caption": caps[n], "trial_params": json.dumps({"graduation_strategy": "SS_PERFORMANCE"}), "access_token": TOK}, timeout=60)
+    print("trial create", t.status_code, t.text)
     t.raise_for_status(); tid = t.json()["id"]
     for _ in range(40):
         s2 = requests.get(f"{host}/{tid}", params={"fields": "status_code", "access_token": TOK}, timeout=60).json()
