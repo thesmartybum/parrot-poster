@@ -1,5 +1,5 @@
 import os, json, time, requests
-IG_ID = os.environ["IG_USER_ID"]; TOK = os.environ["IG_TOKEN"]
+IG_ID = os.environ["IG_USER_ID"]; TOK = os.environ["IG_TOKEN"]; TOK = TOK.strip().strip('"').strip("'"); IG_ID = IG_ID.strip(); print("token length", len(TOK), "starts", TOK[:2])
 REPO = os.environ.get("GITHUB_REPOSITORY", "thesmartybum/parrot-poster")
 caps = json.load(open("captions.json")); posted = json.load(open("posted.json"))
 n = len(posted)
