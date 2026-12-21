@@ -14,6 +14,8 @@ jobs:
           I = os.environ["IG_USER_ID"].strip()
           T = "".join(os.environ["IG_TOKEN"].split())
           H = "https://graph.facebook.com/v21.0"
+          import re
+          print("TOKCHECK len", len(T), "start", T[:4], "badchars", len(re.findall(r"[^A-Za-z0-9_-]", T)))
           def g(path, **p):
               p["access_token"] = T
               r = requests.get(H + "/" + path, params=p, timeout=60)
