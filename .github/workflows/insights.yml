@@ -1,0 +1,34 @@
+name: insights
+on: workflow_dispatch
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install requests
+      - env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, requests, json
+          I = os.environ["IG_USER_ID"].strip()
+          T = os.environ["IG_TOKEN"].strip().strip('"').strip("'")
+          H = "https://graph.facebook.com/v21.0"
+          def g(path, **p):
+              p["access_token"] = T
+              r = requests.get(H + "/" + path, params=p, timeout=60)
+              return r.status_code, r.json()
+          print("ACCOUNT", g(I, fields="username,followers_count,follows_count,media_count"))
+          for m in ("reach", "views", "profile_views", "accounts_engaged", "follows_and_unfollows"):
+              print("ACC7D", m, g(I + "/insights", metric=m, period="day", metric_type="total_value"))
+          s, d = g(I + "/media", fields="id,timestamp,like_count,comments_count,media_product_type,caption", limit=25)
+          for it in d.get("data", []):
+              print("MEDIA", it["id"], it["timestamp"], "likes", it.get("like_count"), "comments", it.get("comments_count"), "|", (it.get("caption") or "")[:40].replace("\n", " "))
+              for m in ("views", "reach", "likes", "comments", "shares", "saved", "ig_reels_avg_watch_time", "ig_reels_video_view_total_time"):
+                  s2, d2 = g(it["id"] + "/insights", metric=m)
+                  if s2 == 200:
+                      v = d2["data"][0]["values"][0]["value"] if d2.get("data") else None
+                      print("   ", m, v)
+                  else:
+                      print("   ", m, "ERR", d2.get("error", {}).get("message", "")[:90])
+          PY
