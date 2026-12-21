@@ -12,7 +12,7 @@ jobs:
           python - <<'PY'
           import os, requests, json
           I = os.environ["IG_USER_ID"].strip()
-          T = os.environ["IG_TOKEN"].strip().strip('"').strip("'")
+          T = "".join(os.environ["IG_TOKEN"].split())
           H = "https://graph.facebook.com/v21.0"
           def g(path, **p):
               p["access_token"] = T
@@ -32,4 +32,6 @@ jobs:
                   else:
                       print("   ", m, "ERR", d2.get("error", {}).get("message", "")[:90])
           PY
+
+
 
