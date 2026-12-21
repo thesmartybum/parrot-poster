@@ -7,7 +7,7 @@ jobs:
       - run: pip install requests
       - env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_INSIGHTS_TOKEN }}
         run: |
           python - <<'PY'
           import os, requests, json
@@ -32,3 +32,4 @@ jobs:
                   else:
                       print("   ", m, "ERR", d2.get("error", {}).get("message", "")[:90])
           PY
+
